@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Display Image from API</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+    }
+
+    .loading {
+      color: #4CAF50;
+      font-size: 18px;
+      margin: 20px 0;
+    }
+
+    #image-container img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .button-container {
+      margin: 20px 0;
+    }
+
+    .button-container button {
+      padding: 10px 20px;
+      margin: 0 10px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background-color: #4CAF50;
+      color: white;
+      transition: background-color 0.3s;
+    }
+
+    .button-container button:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <h1>Cảm biến nhiệt độ ngoài trời</h1>
+  <div class="button-container">
+    <button onclick="fetchPredictedTemperature('http://192.168.1.6:5000/predict-temperature')">Dự báo nhiệt độ ngày mai</button>
+    <button onclick="fetchTemperatureImage('http://10.22.184.239:5000/plot-temperature-period?period=day')">Biểu đồ dự báo nhiệt độ theo ngày</button>
+    <button onclick="fetchTemperatureImage('http://10.22.184.239:5000/plot-temperature-period?period=week')">Biểu đồ dự báo nhiệt độ theo tuần</button>
+  </div>
+  <div id="image-container">
+    <!-- Image will be displayed here -->
+  </div>
+  <div id="loading-message" class="loading"></div>
+  <div id="prediction-result" class="loading" style="color: blue;"></div>
+
+  <script>
+    async function fetchTemperatureImage(apiUrl) {
+      const imageContainer = document.getElementById('image-container');
+      const loadingMessage = document.getElementById('loading-message');
+
+      // Clear previous image and show loading message
+      imageContainer.innerHTML = '';
+      loadingMessage.textContent = 'Loading...';
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'GET'
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        // Convert response to blob and create object URL for the image
+        const blob = await response.blob();
+        const imageUrl = URL.createObjectURL(blob);
+
+        // Create and display the image
+        const img = document.createElement('img');
+        img.src = imageUrl;
+        img.alt = 'Temperature Plot';
+        imageContainer.appendChild(img);
+
+        // Clear loading message
+        loadingMessage.textContent = '';
+      } catch (error) {
+        loadingMessage.textContent = `Error: ${error.message}`;
+      }
+    }
+
+    async function fetchPredictedTemperature() {
+      const predictionResult = document.getElementById('prediction-result');
+      const loadingMessage = document.getElementById('loading-message');
+
+      // Clear previous prediction and show loading message
+      predictionResult.textContent = '';
+      loadingMessage.textContent = 'Loading...';
+
+      try {
+        const response = await fetch('http://10.22.184.239:5000/predict-temperature', {
+          method: 'GET'
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.error) {
+          throw new Error(data.error);
+        }
+
+        // Display the predicted temperature
+        predictionResult.textContent = `Predicted Temperature: ${data.predicted_temperature}°C`;
+        loadingMessage.textContent = '';
+      } catch (error) {
+        predictionResult.textContent = `Error: ${error.message}`;
+        loadingMessage.textContent = '';
+      }
+    }
+  </script>
+</body>
+</html>

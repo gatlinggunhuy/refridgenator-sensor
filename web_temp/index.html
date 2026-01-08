@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3 Menu API Calls</title>
+  <style>
+    /* Banner styles */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    .banner {
+      background-color: #4CAF50;
+      color: white;
+      padding: 15px 0;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .menu {
+      cursor: pointer;
+      padding: 10px 20px;
+      background-color: #357a38;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      font-size: 16px;
+      transition: background-color 0.3s ease;
+    }
+
+    .menu:hover {
+      background-color: #2d6230;
+    }
+
+    /* Result section */
+    .result {
+      margin: 20px auto;
+      padding: 15px;
+      max-width: 600px;
+      background-color: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <button class="menu" onclick="callAPI('http://10.22.185.91:5000/plot-temperature-period?period=day')">Daily Temp</button>
+    <button class="menu" onclick="callAPI('https://jsonplaceholder.typicode.com/posts/2')">Menu 2</button>
+    <button class="menu" onclick="callAPI('https://jsonplaceholder.typicode.com/posts/3')">Menu 3</button>
+  </div>
+
+  <div id="result" class="result">
+    Click on a menu to see the API result here.
+  </div>
+
+  <script>
+    // Function to call the API
+    async function callAPI(url) {
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = 'Loading...';
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        const data = await response.json();
+
+        // Display the result
+        resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+      } catch (error) {
+        resultDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
